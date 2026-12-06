@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dear Year</string>
+    <string name="title_activity_main">Dear Year</string>
+    <string name="package_name">app.dearyear.journal</string>
+    <string name="custom_url_scheme">app.dearyear.journal</string>
+</resources>
