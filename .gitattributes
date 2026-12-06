@@ -1,0 +1,4 @@
+# shell scripts must keep LF endings and batch files CRLF, whatever the platform
+*.sh text eol=lf
+android/gradlew text eol=lf
+*.bat text eol=crlf
