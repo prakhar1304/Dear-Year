@@ -1,0 +1,31 @@
+# dependencies & builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Android release artefacts and signing keys: never commit these
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# local environment & editor
+.env
+.env.*
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# demo recordings (shared separately, too big for git)
+*.mp4
+*.webm
+!docs/demo.mp4
+
+# the global ~/.gitignore excludes lib/, public/ and *.md; these belong to the app
+!src/lib/
+!/public/
+!*.md
