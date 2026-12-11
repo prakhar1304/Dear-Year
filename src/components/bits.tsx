@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from './art/Icon'
 import { STAMP_MASK } from './art/Envelope'
 import { moodById } from '../lib/catalog'
+import { useMoods } from '../lib/data'
 import type { Category, MoodId, MusicRef } from '../lib/db'
 import { useMedia, useObjectUrl } from '../lib/media'
 import { fmtDuration } from '../lib/time'
@@ -38,6 +39,7 @@ export function CategoryStamp({ cat, size = 34, tilt = 0, fg = '#fffaf0' }: { ca
 /* ───────────── Mood mark ───────────── */
 
 export function MoodMark({ mood, size = 30, muted }: { mood: MoodId; size?: number; muted?: boolean }) {
+  useMoods() // re-render once custom moods have loaded
   const m = moodById(mood)
   if (!m) return null
   return (
@@ -45,7 +47,7 @@ export function MoodMark({ mood, size = 30, muted }: { mood: MoodId; size?: numb
       className="inline-flex shrink-0 items-center justify-center rounded-full"
       style={{ width: size, height: size, background: muted ? 'transparent' : m.color, color: muted ? m.color : '#fffaf2', boxShadow: muted ? `inset 0 0 0 1.5px ${m.color}` : undefined }}
     >
-      <Icon name={mood} size={size * 0.62} stroke={1.9} />
+      <Icon name={m.glyph} size={size * 0.62} stroke={1.9} />
     </span>
   )
 }

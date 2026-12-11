@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
-import { applyTimeTravel, useSettings, useUI } from '../lib/store'
+import { useUI } from '../lib/store'
 import { useYears } from '../lib/data'
 import { countdown, isYearOpen, now, pad, unsealAt } from '../lib/time'
 import { createDemoYear, removeDemo } from '../lib/demo'
@@ -125,33 +125,9 @@ export function Capsules() {
               </Button>
             )}
           </div>
-          {(counts?.[year]?.n ?? 0) > 0 && <TimeTravelRow year={year} />}
         </div>
       </Rise>
     </div>
-  )
-}
-
-function TimeTravelRow({ year }: { year: number }) {
-  const set = useSettings((s) => s.set)
-  const bump = useUI((s) => s.bump)
-  const setCapsule = useUI((s) => s.setCapsule)
-  return (
-    <button
-      onClick={() => {
-        haptic.thud()
-        applyTimeTravel(true)
-        set({ timeTravel: true })
-        bump()
-        setTimeout(() => setCapsule(year), 400)
-      }}
-      className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-dashed border-ink/20 p-3.5 text-left"
-    >
-      <Icon name="clock" size={20} className="text-marigold" />
-      <span className="flex-1 text-[13.5px] leading-snug text-ink-2">
-        <b className="text-ink">Time-travel to 1 Jan {year + 1}</b> and preview your real {year} capsule. You can come back any time.
-      </span>
-    </button>
   )
 }
 

@@ -5,7 +5,7 @@ import { Icon } from '../../components/art/Icon'
 import { Sticker } from '../../components/art/Stickers'
 import { WaxSeal } from '../../components/art/Seal'
 import { CategoryStamp, MoodMark, Waveform } from '../../components/bits'
-import { CATEGORY_COLORS, CATEGORY_GLYPHS, MOODS, PAPERS, SEALS, STICKER_PACKS } from '../../lib/catalog'
+import { CATEGORY_COLORS, CATEGORY_GLYPHS, MOOD_COLORS, MOOD_GLYPHS, PAPERS, SEALS, STICKER_PACKS } from '../../lib/catalog'
 import type { Category, MoodId, MusicRef, PaperId, SealId } from '../../lib/db'
 import { db } from '../../lib/db'
 import { audioPeaks, useObjectUrl } from '../../lib/media'
@@ -13,7 +13,7 @@ import { dictationSupported, haptic, startDictation, type Dictation } from '../.
 import { useMusicHold } from '../../lib/music'
 import { fmtDuration, uid } from '../../lib/time'
 import { youtubeId, ytThumb, ytTitle } from '../../lib/youtube'
-import type { Progress } from '../../lib/data'
+import { useMoods, type Progress } from '../../lib/data'
 
 /* ───────────── Voice note ───────────── */
 
@@ -515,32 +515,115 @@ export function CategorySheet({ open, onClose, cats, value, onPick }: { open: bo
 /* ───────────── Mood ───────────── */
 
 export function MoodSheet({ open, onClose, value, onPick }: { open: boolean; onClose: () => void; value: MoodId | null; onPick: (m: MoodId | null) => void }) {
+  const moods = useMoods()
+  const [adding, setAdding] = useState(false)
+  const [name, setName] = useState('')
+  const [line, setLine] = useState('')
+  const [color, setColor] = useState(MOOD_COLORS[0])
+  const [glyph, setGlyph] = useState(MOOD_GLYPHS[0])
+
+  useEffect(() => {
+    if (!open) setAdding(false)
+  }, [open])
+
+  const save = async () => {
+    const custom = moods.filter((m) => m.custom).length
+    const mood = { id: uid(), name: name.trim(), color, glyph, line: line.trim() || undefined, order: custom }
+    await db.moods.add(mood)
+    haptic.success()
+    onPick(mood.id)
+    setName('')
+    setLine('')
+    onClose()
+  }
+
   return (
-    <Sheet open={open} onClose={onClose} title="How did it feel?">
-      <div className="grid grid-cols-2 gap-2.5 pb-4 pt-1">
-        {MOODS.map((m, i) => (
-          <motion.button
-            key={m.id}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.04, duration: 0.4, ease: easeOut }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => {
-              haptic.tick()
-              onPick(value === m.id ? null : m.id)
-              onClose()
-            }}
-            className="flex items-center gap-3 rounded-2xl border bg-card p-3 text-left"
-            style={{ borderColor: value === m.id ? m.color : 'var(--line)', boxShadow: value === m.id ? `0 0 0 1.5px ${m.color}` : undefined }}
-          >
-            <MoodMark mood={m.id} size={42} />
-            <div>
-              <div className="text-[15px] font-[620]">{m.name}</div>
-              <div className="t-serif text-[13.5px] italic text-ink-3">{m.line}</div>
+    <Sheet open={open} onClose={onClose} title={adding ? 'New mood' : 'How did it feel?'}>
+      <AnimatePresence mode="wait" initial={false}>
+        {!adding ? (
+          <motion.div key="list" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.25 }}>
+            <div className="grid grid-cols-2 gap-2.5 pb-4 pt-1">
+              {moods.map((m, i) => (
+                <motion.button
+                  key={m.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.04, duration: 0.4, ease: easeOut }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    haptic.tick()
+                    onPick(value === m.id ? null : m.id)
+                    onClose()
+                  }}
+                  className="flex min-w-0 items-center gap-3 rounded-2xl border bg-card p-3 text-left"
+                  style={{ borderColor: value === m.id ? m.color : 'var(--line)', boxShadow: value === m.id ? `0 0 0 1.5px ${m.color}` : undefined }}
+                >
+                  <MoodMark mood={m.id} size={42} />
+                  <div className="min-w-0">
+                    <div className="truncate text-[15px] font-[620]">{m.name}</div>
+                    {m.line && <div className="t-serif break-words text-[13.5px] italic text-ink-3">{m.line}</div>}
+                  </div>
+                </motion.button>
+              ))}
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setAdding(true)}
+                className="flex items-center gap-3 rounded-2xl border border-dashed border-ink/25 p-3 text-left text-ink-3"
+              >
+                <span className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-dashed border-ink/25">
+                  <Icon name="plus" size={22} />
+                </span>
+                <span className="text-[15px] font-[600]">New mood</span>
+              </motion.button>
             </div>
-          </motion.button>
-        ))}
-      </div>
+          </motion.div>
+        ) : (
+          <motion.div key="add" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }} transition={{ duration: 0.25 }}>
+            <div className="flex items-center gap-4 pt-2">
+              <span className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full text-[#fffaf2]" style={{ background: color }}>
+                <Icon name={glyph} size={33} stroke={1.9} />
+              </span>
+              <input
+                autoFocus
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Proud, Restless"
+                maxLength={16}
+                className="t-display min-w-0 flex-1 border-b border-line bg-transparent pb-1 text-[30px] outline-none placeholder:text-ink/20 focus:border-seal"
+              />
+            </div>
+            <input
+              value={line}
+              onChange={(e) => setLine(e.target.value)}
+              placeholder="In a few words (optional), like “buzzing all day”"
+              maxLength={28}
+              className="t-serif mt-4 w-full border-b border-line bg-transparent pb-1 text-[17px] italic outline-none placeholder:text-ink/25 focus:border-seal"
+            />
+            <Label className="mt-6">Colour</Label>
+            <div className="mt-2.5 flex flex-wrap gap-2.5">
+              {MOOD_COLORS.map((c) => (
+                <button key={c} onClick={() => setColor(c)} className="h-9 w-9 rounded-full transition-transform" style={{ background: c, transform: color === c ? 'scale(1.12)' : undefined, boxShadow: color === c ? `0 0 0 3px var(--paper), 0 0 0 5px ${c}` : undefined }} aria-label={c} />
+              ))}
+            </div>
+            <Label className="mt-6">Symbol</Label>
+            <div className="mt-2.5 grid grid-cols-8 gap-1.5">
+              {MOOD_GLYPHS.map((g) => (
+                <button key={g} onClick={() => setGlyph(g)} className={`flex aspect-square items-center justify-center rounded-xl ${glyph === g ? 'bg-ink text-paper' : 'bg-card text-ink-2'}`} aria-label={g}>
+                  <Icon name={g} size={19} />
+                </button>
+              ))}
+            </div>
+            <div className="mt-7 flex gap-3 pb-4">
+              <Button variant="ghost" onClick={() => setAdding(false)}>
+                Back
+              </Button>
+              <Button className="flex-1" icon="check" disabled={!name.trim()} onClick={save}>
+                Create mood
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Sheet>
   )
 }

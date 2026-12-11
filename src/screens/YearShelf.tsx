@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { useUI } from '../lib/store'
-import { fallbackCat, useCategories, useYear } from '../lib/data'
+import { fallbackCat, useCategories, useMoods, useYear } from '../lib/data'
 import type { Category, Memory } from '../lib/db'
 import { daysInMonth, isoDay, MONTHS, now, pad, postmark } from '../lib/time'
 import { moodById } from '../lib/catalog'
@@ -125,6 +125,7 @@ export function YearDots({
   colorBy?: 'mood' | 'category'
   dark?: boolean
 }) {
+  useMoods() // custom mood colours
   const byDay = new Map<string, Memory>()
   for (const m of list) if (!byDay.has(m.date) || (m.mood && !byDay.get(m.date)!.mood)) byDay.set(m.date, m)
   const t = isoDay(now())

@@ -23,18 +23,33 @@ export interface Mood {
   id: MoodId
   name: string
   color: string
+  /** a few words under the name; may be empty for custom moods */
   line: string
+  /** icon name */
+  glyph: string
+  custom?: boolean
 }
 
 export const MOODS: Mood[] = [
-  { id: 'radiant', name: 'Radiant', color: '#e3a03a', line: 'sun on everything' },
-  { id: 'content', name: 'Content', color: '#8aa07a', line: 'quietly full' },
-  { id: 'tender', name: 'Tender', color: '#e09a86', line: 'soft at the edges' },
-  { id: 'calm', name: 'Calm', color: '#7fa0bd', line: 'still water' },
-  { id: 'wistful', name: 'Wistful', color: '#9a7495', line: 'looking back' },
-  { id: 'heavy', name: 'Heavy', color: '#6f6a66', line: 'a grey sky day' },
+  { id: 'radiant', name: 'Radiant', color: '#e3a03a', line: 'sun on everything', glyph: 'radiant' },
+  { id: 'content', name: 'Content', color: '#8aa07a', line: 'quietly full', glyph: 'content' },
+  { id: 'tender', name: 'Tender', color: '#e09a86', line: 'soft at the edges', glyph: 'tender' },
+  { id: 'calm', name: 'Calm', color: '#7fa0bd', line: 'still water', glyph: 'calm' },
+  { id: 'wistful', name: 'Wistful', color: '#9a7495', line: 'looking back', glyph: 'wistful' },
+  { id: 'heavy', name: 'Heavy', color: '#6f6a66', line: 'a grey sky day', glyph: 'heavy' },
 ]
-export const moodById = (id: MoodId | null | undefined) => MOODS.find((m) => m.id === id)
+
+export const MOOD_COLORS = ['#e3a03a', '#d06a8a', '#c8432a', '#e09a86', '#8aa07a', '#2f7a7a', '#7fa0bd', '#3f5d7d', '#9a7495', '#6f6a66']
+export const MOOD_GLYPHS = ['content', 'radiant', 'tender', 'calm', 'wistful', 'heavy', 'spark', 'heart', 'sun', 'moon', 'rain', 'leaf', 'cup', 'note', 'flag', 'paw']
+
+// Custom moods live in the database; data.ts keeps this list current so that
+// moodById() can stay a plain function that works anywhere.
+let customMoods: Mood[] = []
+export function setCustomMoods(list: Mood[]) {
+  customMoods = list
+}
+export const allMoods = (): Mood[] => [...MOODS, ...customMoods]
+export const moodById = (id: MoodId | null | undefined) => (id ? MOODS.find((m) => m.id === id) ?? customMoods.find((m) => m.id === id) : undefined)
 
 /* ───────────── Papers & seals ───────────── */
 

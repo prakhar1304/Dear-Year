@@ -1,11 +1,11 @@
 import { animate, motion, useInView } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Category, Memory } from '../../lib/db'
-import { MOODS, moodById } from '../../lib/catalog'
+import { moodById } from '../../lib/catalog'
 import { fmtLong, fmtShort, MONTHS, roman } from '../../lib/time'
 import type { YearStats } from '../../lib/stats'
 import { wordCount } from '../../lib/stats'
-import { fallbackCat } from '../../lib/data'
+import { fallbackCat, useMoods } from '../../lib/data'
 import { CategoryStamp, MoodMark, Photo, VoiceNote, Vinyl } from '../../components/bits'
 import { MemoryPage } from '../../components/MemoryPage'
 import { WaxSeal } from '../../components/art/Seal'
@@ -249,6 +249,7 @@ export function Numbers({ ctx }: { ctx: BookCtx }) {
 /* ───────────── Moods ───────────── */
 
 export function Moods({ ctx }: { ctx: BookCtx }) {
+  const moods = useMoods()
   const counts = new Map<string, number>()
   for (const m of ctx.list) if (m.mood) counts.set(m.mood, (counts.get(m.mood) ?? 0) + 1)
   const max = Math.max(1, ...counts.values())
@@ -267,10 +268,10 @@ export function Moods({ ctx }: { ctx: BookCtx }) {
         <YearDots year={ctx.year} list={ctx.list} catMap={ctx.cats} colorBy="mood" dark />
       </motion.div>
       <div className="mt-6 space-y-2.5">
-        {MOODS.filter((m) => counts.has(m.id)).map((m, i) => (
+        {moods.filter((m) => counts.has(m.id)).map((m, i) => (
           <motion.div key={m.id} {...rise(i, 0.6)} className="flex items-center gap-3">
             <MoodMark mood={m.id} size={26} />
-            <span className="w-20 text-[14px] font-[580]">{m.name}</span>
+            <span className="w-24 truncate text-[14px] font-[580]">{m.name}</span>
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
               <motion.div className="h-full rounded-full" style={{ background: m.color }} initial={{ width: 0 }} animate={{ width: `${((counts.get(m.id) ?? 0) / max) * 100}%` }} transition={{ delay: 0.8 + i * 0.08, duration: 1, ease: easeOut }} />
             </div>
@@ -280,7 +281,8 @@ export function Moods({ ctx }: { ctx: BookCtx }) {
       </div>
       {top && (
         <motion.p {...rise(0, 1.3)} className="t-serif mt-7 text-[21px] italic leading-snug text-[#f4ead9]/80">
-          Mostly <span style={{ color: top.color }}>{top.name.toLowerCase()}</span> — {top.line}.
+          Mostly <span style={{ color: top.color }}>{top.name.toLowerCase()}</span>
+          {top.line ? <> — {top.line}.</> : '.'}
         </motion.p>
       )}
     </Shell>
@@ -321,7 +323,7 @@ export function Chapter({ ctx, page }: { ctx: BookCtx; page: Extract<Page, { kin
       <motion.p {...rise(2)} className="t-serif mt-4 text-[19px] italic leading-snug text-[#f4ead9]/70">
         {page.list.length} {page.list.length === 1 ? 'letter' : 'letters'}
         {topCat && <> · mostly {topCat.name.toLowerCase()}</>}
-        {topMood && <> · {topMood.line}</>}
+        {topMood && <> · {topMood.line || topMood.name.toLowerCase()}</>}
       </motion.p>
 
       {photos.length > 0 && (

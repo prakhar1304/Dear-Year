@@ -47,7 +47,7 @@ On 1 January you press and hold the seal, and the whole year opens as a book: a 
 |---|---|
 | **Letters** | A title, the body (serif editor with a prompt for each day), up to 6 photos (gallery or camera, compressed on the device), voice notes with a live waveform, speech-to-text dictation, a song (YouTube link or just its name), people and place |
 | **Categories** | 9 kinds of story (Small joys, Firsts, Love, Family, Friends, Travel, Work & study, Milestones, Hard days) plus your own, each with a colour and a stamp. Filter the Year shelf by category, or reread a single category in the book |
-| **Moods** | 6 moods that colour the year calendar and the "colour of your days" page |
+| **Moods** | 6 moods plus your own (a name, a colour and a symbol). They colour the year calendar and the "colour of your days" page |
 | **Stickers** | 22 hand-drawn stickers in 4 packs. Drag, rotate and resize them anywhere on the page |
 | **Sealing** | The letter folds, slides into an envelope, the flap closes and a wax seal drops, with haptics and sound |
 | **Peek keys** | Open one sealed letter early. You start with one and earn more every 10 letters and every 7-day streak. Sealed something by mistake? Tear it up, unread |
@@ -55,7 +55,6 @@ On 1 January you press and hold the seal, and the whole year opens as a book: a 
 | **The book** | Press and hold to break the seal, then: cover, contents, the year in numbers, the mood calendar, a chapter per month, every letter as a scrapbook page, your categories, the soundtrack, your voice notes, bookmarks and an epilogue |
 | **Music** | Composed live on the phone with the Web Audio API: felt piano, music box and warm pads. Nothing is sampled or downloaded, so it is original and copyright-free. There's soft piano while you write, paper and wax sounds while sealing, a drone that rises as you hold the seal, and a different mood for each season of the book. It goes quiet while you record, dictate or play a voice note, and it can be switched off |
 | **Sample year** | A made-up 2025 with 31 letters and painted "film photos", so you can see the book today |
-| **Time travel** | Jump to 1 January next year and open your real capsule early, for demos |
 | **Also** | Light and night themes, an optional evening reminder (local notification), Android back button, backup export and import, streaks |
 
 ## Built with
@@ -94,22 +93,26 @@ The app icon and splash screens come from `assets/`. To regenerate them, run `no
 
 ## Publishing on Google Play
 
-Everything for the store listing is in [`store/`](store):
+**First time on Play?** Start with [`store/FIRST_APP_ON_PLAY_STORE.md`](store/FIRST_APP_ON_PLAY_STORE.md): developer account, verification, the 14-day closed test and going live.
 
-- [`store/listing.md`](store/listing.md): name, short and full description, category, data safety answers and permission notes
-- [`store/privacy-policy.md`](store/privacy-policy.md): the privacy policy (Play needs a public URL, so you can link this file on GitHub)
-- [`store/screenshots/`](store/screenshots): 1080 × 2160 phone screenshots (Play allows at most 2:1)
-- [`docs/feature-graphic.png`](docs/feature-graphic.png): the 1024 × 500 feature graphic
-- [`assets/play-store-icon-512.png`](assets/play-store-icon-512.png): the 512 × 512 store icon
+**Every value on one page** (package name `app.dearyear.journal`, versions, links, answers): [`store/APP_DETAILS.md`](store/APP_DETAILS.md).
+
+**Step-by-step guide: [`store/PLAY_CONSOLE.md`](store/PLAY_CONSOLE.md)**, with every Play Console question and the answer to give.
+
+- [`store/play-upload/`](store/play-upload): the files to upload: 512 × 512 icon, 1024 × 500 feature graphic, and 8 designed 1080 × 1920 phone screenshots
+- [`store/listing.md`](store/listing.md): name, short and full description, category
+- Privacy policy and data deletion pages: [`docs/privacy.html`](docs/privacy.html) and [`docs/delete-data.html`](docs/delete-data.html), served by GitHub Pages at `https://prakhar1304.github.io/Dear-Year/`. The app shows the same policy under **You → Privacy policy**.
+- [`store/data-request-form.md`](store/data-request-form.md): how to set up the Google Form for data requests
 
 To build a release:
 
-1. Create an upload key **once**, keep it somewhere safe, and never commit it:
-   `keytool -genkey -v -keystore dear-year-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`
-2. Add a `signingConfigs.release` block to `android/app/build.gradle` that reads the keystore path and passwords from `~/.gradle/gradle.properties`.
-3. Bump `versionCode` and `versionName` in `android/app/build.gradle`.
-4. Run `./gradlew bundleRelease`, which writes `android/app/build/outputs/bundle/release/app-release.aab`.
-5. Upload the `.aab` in Play Console and fill in the listing from `store/`.
+1. Create your upload key **once**: `powershell -ExecutionPolicy Bypass -File scripts\make-upload-key.ps1`. It saves the key in `%USERPROFILE%\dear-year-keys\` and writes `android/keystore.properties` (gitignored). Back up both the key and its password.
+2. For each new upload, bump `versionCode` and `versionName` in `android/app/build.gradle`.
+3. `npm run bundle` builds the web app, syncs it, and writes the signed `android/app/build/outputs/bundle/release/app-release.aab`.
+
+## Roadmap
+
+Planned next: password-locked private notes, handwritten notes, and sharing with a partner. See [ROADMAP.md](ROADMAP.md).
 
 ## Project map
 
@@ -129,10 +132,12 @@ src/
 android/                 the Capacitor Android project
 assets/                  icon and splash sources
 scripts/make-icons.mjs   icon and splash generator
-store/                   Play Store listing, privacy policy, store screenshots
-docs/                    README images, feature graphic, demo video
+scripts/bundle.mjs       Play release build (npm run bundle)
+scripts/make-upload-key.ps1  creates the Play upload key, once
+store/                   Play Console guide, listing, upload kit, privacy policy
+docs/                    GitHub Pages site (privacy, data deletion), README images, demo video
 ```
 
 ## Privacy
 
-Dear Year collects nothing. The only network request it ever makes is to YouTube, and only when you paste a YouTube link, to show that video's thumbnail and title. See the [privacy policy](store/privacy-policy.md).
+Dear Year collects nothing. The only network request it ever makes is to YouTube, and only when you paste a YouTube link, to show that video's thumbnail and title. Speech-to-text uses the phone's own speech service. Android cloud backup is turned off, so letters never go to Google Drive. See the [privacy policy](https://prakhar1304.github.io/Dear-Year/privacy.html).

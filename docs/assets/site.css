@@ -1,0 +1,72 @@
+/* Dear Year website: privacy policy, data deletion, home. Paper and ink, like the app. No external requests. */
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('instrument-serif.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('instrument-serif-italic.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f3ede2;
+  --card: #fbf7ee;
+  --ink: #1f1a15;
+  --ink-2: #4b443c;
+  --ink-3: #8b8176;
+  --line: rgba(31, 26, 21, 0.12);
+  --seal: #b9361f;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15120f;
+    --card: #1d1915;
+    --ink: #f1e8da;
+    --ink-2: #cbbfae;
+    --ink-3: #8f8474;
+    --line: rgba(241, 232, 218, 0.12);
+    --seal: #e2603f;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 17px/1.65 Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+}
+main { max-width: 720px; margin: 0 auto; padding: 56px 24px 80px; }
+a { color: var(--seal); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink-2); font: 600 13px/1 system-ui, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; }
+.brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 6px 16px -8px rgba(70, 45, 20, 0.6); }
+
+h1, h2 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; line-height: 1.05; }
+h1 { font-size: clamp(46px, 9vw, 72px); margin: 36px 0 8px; }
+h1 em, h2 em { color: var(--seal); }
+h2 { font-size: 32px; margin: 44px 0 6px; }
+.lede { font-size: 20px; font-style: italic; color: var(--ink-2); margin: 0 0 8px; }
+.meta { color: var(--ink-3); font: 14px/1.5 system-ui, sans-serif; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 6px 22px; margin: 18px 0; }
+.summary li { margin: 10px 0; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+th { font: 600 12px/1.4 system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+ol.steps { padding-left: 22px; }
+ol.steps li { margin: 12px 0; }
+.path { font: 600 15px/1.4 system-ui, sans-serif; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1px 7px; white-space: nowrap; }
+.button { display: inline-block; margin: 8px 0; padding: 12px 22px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 15px/1.2 system-ui, sans-serif; text-decoration: none; }
+.button:hover { opacity: 0.9; }
+
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-3); font: 14px/1.7 system-ui, sans-serif; }
+footer a { color: inherit; }
+footer nav a { margin-right: 18px; }

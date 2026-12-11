@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../lib/db'
 import { useSettings, useUI } from '../lib/store'
-import { useCatMap, useProgress, fallbackCat } from '../lib/data'
+import { useCatMap, useMoods, useProgress, fallbackCat } from '../lib/data'
 import { STICKER_PACKS, moodById, nextMilestone, promptFor } from '../lib/catalog'
 import { countdown, dayOfYear, greeting, isoDay, MONTHS, now, pad, postmark, today, unsealAt, WEEKDAYS } from '../lib/time'
 import { yearProgress } from '../lib/stats'
@@ -223,6 +223,7 @@ function Countdown({ year }: { year: number }) {
 }
 
 function Week() {
+  useMoods() // custom mood colours
   const epoch = useUI((s) => s.epoch)
   const openComposer = useUI((s) => s.openComposer)
   const days = useMemo(() => {

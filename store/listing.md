@@ -37,7 +37,7 @@ WRITE THE WAY YOU WANT
 • Voice notes, or speak and let your words appear on the page
 • Add a song with a YouTube link — or just its name
 • 22 hand-drawn stickers to drag, rotate and resize
-• 6 moods and 9 kinds of stories (Small joys, Firsts, Love, Family, Friends, Travel, Work & study, Milestones, Hard days) — or make your own categories
+• 9 kinds of stories (Small joys, Firsts, Love, Family, Friends, Travel, Work & study, Milestones, Hard days) and 6 moods — or make your own, with a colour and a symbol
 
 SEALED, BUT NOT LOCKED OUT
 • Earn peek keys by writing often — each opens one letter early
@@ -63,31 +63,19 @@ Can't wait for January? Open the sample year and see what your book will look li
 
 ## Graphics
 
+Everything to upload is in [play-upload/](play-upload/):
+
 | Asset | File |
 |---|---|
-| App icon (512 × 512) | `assets/play-store-icon-512.png` |
-| Phone screenshots | `store/screenshots/*.jpg` (1080 × 2160; Play allows at most 2:1, so the 1080 × 2400 emulator captures are padded to fit) |
-| Feature graphic (1024 × 500) | `docs/feature-graphic.png` |
+| App icon | `play-upload/app-icon-512.png` (512 × 512, 32-bit PNG) |
+| Feature graphic | `play-upload/feature-graphic-1024x500.png` (1024 × 500, no transparency) |
+| Phone screenshots | `play-upload/phone-screenshots/01-write.jpg` … `08-private.jpg` (8 × 1080 × 1920, in order) |
+| Video | the promo, uploaded to YouTube (optional) |
 
-## Data safety form
+The plain screen captures in `store/screenshots/` (1080 × 2160) are a fallback if you'd rather not use the designed ones.
 
-- **Does your app collect or share any of the required user data types?** No.
-- **Is all of the user data collected by your app encrypted in transit?** Not applicable (nothing is transmitted).
-- **Do you provide a way for users to request that their data is deleted?** Yes — You → Erase everything, or uninstall.
+## Privacy policy, data safety, content rating
 
-Permissions and why they are needed (for the review notes):
-
-| Permission | Why |
-|---|---|
-| `RECORD_AUDIO` | Recording voice notes and on-device speech-to-text |
-| `CAMERA` | Taking a photo for a letter |
-| `POST_NOTIFICATIONS` | The optional evening reminder |
-| `INTERNET` | Only to show a YouTube thumbnail and title when the user pastes a link |
-
-## Content rating
-
-Everyone. No user-to-user communication, no ads, no purchases.
-
-## Privacy policy
-
-Play requires a public URL. Use [privacy-policy.md](privacy-policy.md), for example through the file's GitHub link.
+- Privacy policy URL: `https://prakhar1304.github.io/Dear-Year/privacy.html` (source: [`docs/privacy.html`](../docs/privacy.html), copy in [privacy-policy.md](privacy-policy.md))
+- Data deletion page: `https://prakhar1304.github.io/Dear-Year/delete-data.html`
+- Every Play Console answer (data safety, content rating, target audience, permissions, release steps) is in **[PLAY_CONSOLE.md](PLAY_CONSOLE.md)**.

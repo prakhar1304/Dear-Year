@@ -9,7 +9,8 @@
     "typecheck": "tsc -p .",
     "preview": "vite preview",
     "android": "npm run build && npx cap sync android",
-    "assets": "npx capacitor-assets generate --android"
+    "assets": "npx capacitor-assets generate --android",
+    "bundle": "node scripts/bundle.mjs"
   },
   "dependencies": {
     "@capacitor-community/speech-recognition": "^8.0.0",

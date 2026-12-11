@@ -1,14 +1,7 @@
-/** Time helpers. `now()` honours the "time travel" preview so users can feel January 1st early. */
-
-let travelTo: number | null = null
-
-export function setTimeTravel(ts: number | null) {
-  travelTo = ts
-}
+/** Time helpers. Letters open on the real 1 January: there is no way to move the clock. */
 
 export function now(): Date {
-  if (travelTo == null) return new Date()
-  return new Date(travelTo)
+  return new Date()
 }
 
 export const pad = (n: number) => String(n).padStart(2, '0')

@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { setTimeTravel } from './time'
 
 export type ThemePref = 'paper' | 'night' | 'auto'
 export type Tab = 'today' | 'year' | 'capsules' | 'you'
@@ -12,7 +11,6 @@ interface Settings {
   keysUsed: number
   reminderOn: boolean
   reminderTime: string
-  timeTravel: boolean
   lastCategory: string
   /** generated background music + paper/wax sounds */
   music: boolean
@@ -28,24 +26,21 @@ export const useSettings = create<Settings>()(
       keysUsed: 0,
       reminderOn: false,
       reminderTime: '21:30',
-      timeTravel: false,
       lastCategory: 'joys',
       music: true,
       set: (patch) => set(patch),
     }),
     {
       name: 'dear-year:settings',
-      onRehydrateStorage: () => (state) => {
-        if (state?.timeTravel) applyTimeTravel(true)
+      version: 1,
+      // v0 had a "time travel" switch that faked 1 January; drop it from saved settings
+      migrate: (saved) => {
+        const { timeTravel: _, ...rest } = (saved ?? {}) as Record<string, unknown>
+        return rest as unknown as Settings
       },
     },
   ),
 )
-
-export function applyTimeTravel(on: boolean) {
-  const y = new Date().getFullYear()
-  setTimeTravel(on ? new Date(y + 1, 0, 1, 9, 30).getTime() : null)
-}
 
 /* ───────────── Transient UI state (overlays) ───────────── */
 
@@ -57,7 +52,7 @@ interface UI {
   peeking: string | null
   capsule: number | null
   toast: string | null
-  /** bumps when time travel toggles so clocks re-render */
+  /** bump() makes the clocks on Today and Capsules re-read the date */
   epoch: number
   go: (tab: Tab) => void
   openComposer: (opts?: { date?: string; prompt?: string }) => void

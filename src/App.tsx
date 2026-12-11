@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
-import { applyTimeTravel, useSettings, useUI, type Tab } from './lib/store'
+import { useSettings, useUI, type Tab } from './lib/store'
 import { isNative, syncStatusBar } from './lib/native'
 import { App as CapApp } from '@capacitor/app'
 import { handleBack } from './lib/back'
@@ -71,7 +71,6 @@ export default function App() {
   return (
     <div className="grain min-h-dvh">
       <div className="relative mx-auto min-h-dvh max-w-[460px]">
-        <TimeTravelRibbon />
         <AnimatePresence mode="wait">
           {!onboarded ? (
             <Onboarding key="onboarding" />
@@ -79,7 +78,9 @@ export default function App() {
             <motion.main
               key={tab}
               initial={{ opacity: 0, y: 14, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              // filter must end as 'none': any filter, even blur(0px), makes the page the container for
+              // position:fixed children, so bottom sheets would open off-screen on a scrolled page
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
               exit={{ opacity: 0, y: -8, filter: 'blur(4px)' }}
               transition={{ duration: 0.38, ease: easeOut }}
               className="pb-36"
@@ -165,26 +166,5 @@ function TabBar() {
         {TABS.slice(2).map(item)}
       </motion.nav>
     </div>
-  )
-}
-
-function TimeTravelRibbon() {
-  const on = useSettings((s) => s.timeTravel)
-  const set = useSettings((s) => s.set)
-  const bump = useUI((s) => s.bump)
-  if (!on) return null
-  return (
-    <motion.button
-      initial={{ y: -30, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      onClick={() => {
-        applyTimeTravel(false)
-        set({ timeTravel: false })
-        bump()
-      }}
-      className="safe-top sticky top-0 z-30 flex w-full items-center justify-center gap-2 bg-marigold pb-2 text-[12.5px] font-[600] text-[#2a1d0c]"
-    >
-      <Icon name="clock" size={15} stroke={2} /> Previewing 1 January {new Date().getFullYear() + 1} · tap to return
-    </motion.button>
   )
 }

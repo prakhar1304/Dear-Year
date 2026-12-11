@@ -1,6 +1,8 @@
 import Dexie, { type EntityTable } from 'dexie'
 
-export type MoodId = 'radiant' | 'content' | 'tender' | 'calm' | 'wistful' | 'heavy'
+/** one of the six built-in moods, or the id of a mood the user made */
+export type MoodId = BuiltInMoodId | (string & {})
+export type BuiltInMoodId = 'radiant' | 'content' | 'tender' | 'calm' | 'wistful' | 'heavy'
 export type PaperId = 'cream' | 'lined' | 'dots' | 'kraft' | 'dusk' | 'blush'
 export type SealId = 'vermilion' | 'marigold' | 'moss' | 'ink' | 'plum' | 'gold'
 
@@ -68,6 +70,18 @@ export interface Category {
   builtIn?: boolean
 }
 
+/** A mood the user made, shown after the six built-in ones. */
+export interface CustomMood {
+  id: string
+  name: string
+  color: string
+  /** an icon name from the mood symbol set */
+  glyph: string
+  /** a few words, like "sun on everything" (optional) */
+  line?: string
+  order: number
+}
+
 export interface CapsuleState {
   year: number
   openedAt?: number
@@ -79,6 +93,7 @@ class DearYearDB extends Dexie {
   media!: EntityTable<Media, 'id'>
   categories!: EntityTable<Category, 'id'>
   capsules!: EntityTable<CapsuleState, 'year'>
+  moods!: EntityTable<CustomMood, 'id'>
 
   constructor() {
     super('dear-year')
@@ -88,6 +103,8 @@ class DearYearDB extends Dexie {
       categories: 'id, order',
       capsules: 'year',
     })
+    // v2: custom moods
+    this.version(2).stores({ moods: 'id, order' })
   }
 }
 

@@ -1,6 +1,8 @@
+import { liveQuery } from 'dexie'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { db, type Category, type Memory, type Media } from './db'
-import { DEFAULT_CATEGORIES, PAPERS, SEALS, STICKER_PACKS } from './catalog'
+import { useSyncExternalStore } from 'react'
+import { db, type Category, type CustomMood, type Memory, type Media } from './db'
+import { DEFAULT_CATEGORIES, MOODS, PAPERS, SEALS, STICKER_PACKS, setCustomMoods, type Mood } from './catalog'
 import { bestStreak, currentStreak, keysEarned } from './stats'
 import { now } from './time'
 import { useSettings } from './store'
@@ -12,6 +14,31 @@ export async function ensureSeed() {
 
 export function useCategories(): Category[] {
   return useLiveQuery(() => db.categories.orderBy('order').toArray(), []) ?? []
+}
+
+/* ───────────── Moods: the six built-in ones, then the user's own ───────────── */
+
+let moodList: Mood[] = MOODS
+const moodListeners = new Set<() => void>()
+liveQuery(() => db.moods.orderBy('order').toArray()).subscribe({
+  next: (rows) => {
+    const custom = rows.map((r): Mood => ({ id: r.id, name: r.name, color: r.color, glyph: r.glyph, line: r.line ?? '', custom: true }))
+    setCustomMoods(custom)
+    moodList = [...MOODS, ...custom]
+    moodListeners.forEach((l) => l())
+  },
+  error: (e) => console.warn('moods', e),
+})
+
+/** Every mood, built-in first. Components that show moods call this so they re-render when one is added. */
+export function useMoods(): Mood[] {
+  return useSyncExternalStore(
+    (cb) => {
+      moodListeners.add(cb)
+      return () => moodListeners.delete(cb)
+    },
+    () => moodList,
+  )
 }
 
 export function useCatMap(): Map<string, Category> {
@@ -92,6 +119,8 @@ interface BackupFile {
   version: 1
   exportedAt: string
   categories: Category[]
+  /** added with custom moods; older backups don't have it */
+  moods?: CustomMood[]
   memories: Memory[]
   media: (Omit<Media, 'blob'> & { data: string })[]
 }
@@ -105,6 +134,7 @@ export async function exportBackup(): Promise<string> {
     version: 1,
     exportedAt: new Date().toISOString(),
     categories: await db.categories.toArray(),
+    moods: await db.moods.toArray(),
     memories,
     media: await Promise.all(
       media.filter((m): m is Media => !!m).map(async ({ blob, ...rest }) => ({ ...rest, data: await blobToDataUrl(blob) })),
@@ -117,8 +147,9 @@ export async function importBackup(text: string): Promise<number> {
   const data = JSON.parse(text) as BackupFile
   if (data.app !== 'dear-year') throw new Error('Not a Dear Year backup')
   const media: Media[] = await Promise.all(data.media.map(async ({ data: d, ...rest }) => ({ ...rest, blob: await dataUrlToBlob(d) })))
-  await db.transaction('rw', db.memories, db.media, db.categories, async () => {
+  await db.transaction('rw', [db.memories, db.media, db.categories, db.moods], async () => {
     await db.categories.bulkPut(data.categories)
+    if (data.moods?.length) await db.moods.bulkPut(data.moods)
     await db.media.bulkPut(media)
     await db.memories.bulkPut(data.memories)
   })
